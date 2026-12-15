@@ -11,7 +11,7 @@ const { pool } = require('./db');
 
 const app = express();
 app.disable('x-powered-by');
-if (config.trustProxy) app.set('trust proxy', 1); // needed on hosts such as Render so that rate limits see the real client address
+if (config.trustProxy || process.env.NODE_ENV === 'production') app.set('trust proxy', 1); // needed on hosts such as Render so that rate limits see the real client address
 app.use(helmet());
 app.use(cors({ origin: config.appUrl }));
 app.use(express.json({ limit: '200kb' }));
