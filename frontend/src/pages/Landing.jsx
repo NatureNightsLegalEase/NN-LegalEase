@@ -42,7 +42,6 @@ export default function Landing() {
               </>
             )}
           </div>
-          <p className="hero-note">{t('hero.note')}</p>
         </div>
       </section>
 
