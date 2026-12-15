@@ -1,7 +1,8 @@
 
 'use strict';
 
-// Secure and professional email verification system
+// NN LegalEase - Secure Email Verification System
+
 const nodemailer = require('nodemailer');
 const config = require('./config');
 
@@ -15,15 +16,26 @@ function configured() {
   );
 }
 
+// Create SMTP transporter
 function getTransport() {
+  if (!configured()) {
+    throw new Error('SMTP credentials are not configured.');
+  }
+
   if (!transport) {
     transport = nodemailer.createTransport({
       host: config.smtp.host,
-      port: config.smtp.port,
+      port: Number(config.smtp.port),
       secure: config.smtp.secure,
       auth: {
         user: config.smtp.user,
         pass: config.smtp.pass,
+      },
+      connectionTimeout: 15000,
+      greetingTimeout: 15000,
+      socketTimeout: 20000,
+      tls: {
+        minVersion: 'TLSv1.2',
       },
     });
   }
@@ -31,34 +43,64 @@ function getTransport() {
   return transport;
 }
 
-async function sendMail(to, subject, text, html = undefined) {
-  if (!configured()) {
-    console.log(
-      `[MAIL not configured] To: ${to}\nSubject: ${subject}\n${text}`
+// Verify SMTP connection
+async function verifyMailConnection() {
+  try {
+    await getTransport().verify();
+    console.log('[NN LegalEase] SMTP connection successful.');
+    return true;
+  } catch (error) {
+    console.error(
+      '[NN LegalEase] SMTP connection failed:',
+      error.code || error.message
     );
     return false;
   }
-
-  await getTransport().sendMail({
-    from: {
-      name: 'Account Security',
-      address: config.smtp.user,
-    },
-    to,
-    subject,
-    text,
-    ...(html ? { html } : {}),
-  });
-
-  return true;
 }
 
+// Send email
+async function sendMail(to, subject, text, html = undefined) {
+  if (!configured()) {
+    console.error('[NN LegalEase] SMTP is not configured.');
+    return false;
+  }
+
+  try {
+    const info = await getTransport().sendMail({
+      from: {
+        name: 'NN LegalEase',
+        address: config.smtp.user,
+      },
+      to,
+      subject,
+      text,
+      ...(html ? { html } : {}),
+    });
+
+    console.log(
+      '[NN LegalEase] Email sent successfully:',
+      info.messageId
+    );
+
+    return true;
+
+  } catch (error) {
+    console.error(
+      '[NN LegalEase] Email delivery failed:',
+      error.code || error.message
+    );
+
+    throw error;
+  }
+}
+
+// Send OTP verification email
 function sendOtp(to, code) {
-  const expiry = config.otpMinutes;
+  const expiry = config.otpMinutes || 10;
 
   const text =
-    `Your verification code is ${code}.\n` +
-    `It expires in ${expiry} minutes.\n\n` +
+    `Your NN LegalEase verification code is ${code}.\n\n` +
+    `This code expires in ${expiry} minutes.\n\n` +
     'If you did not request this code, please ignore this email.';
 
   const html = `
@@ -67,12 +109,15 @@ function sendOtp(to, code) {
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NN LegalEase Email Verification</title>
   </head>
+
   <body style="margin:0;padding:0;background:#f4f4f4;
                font-family:Arial,Helvetica,sans-serif;">
 
     <table width="100%" cellpadding="0" cellspacing="0"
       style="background:#f4f4f4;padding:35px 12px;">
+
       <tr>
         <td align="center">
 
@@ -81,16 +126,19 @@ function sendOtp(to, code) {
                    border-radius:10px;overflow:hidden;">
 
             <tr>
-              <td style="background:#171717;padding:25px 30px;
+              <td style="background:#171717;padding:28px 30px;
                          text-align:center;">
+
                 <h1 style="margin:0;color:#d4b46a;
-                           font-size:23px;letter-spacing:1px;">
-                  ACCOUNT SECURITY
+                           font-size:25px;letter-spacing:1px;">
+                  NN LegalEase
                 </h1>
+
                 <p style="color:#cccccc;font-size:12px;
-                          margin:8px 0 0;">
-                  Secure Email Verification
+                          margin:9px 0 0;">
+                  Secure Legal Assistance Platform
                 </p>
+
               </td>
             </tr>
 
@@ -104,6 +152,7 @@ function sendOtp(to, code) {
 
                 <p style="font-size:14px;line-height:1.7;
                           color:#555555;">
+                  Welcome to NN LegalEase.
                   We received a request to verify your email address.
                   Please use the verification code below to continue.
                 </p>
@@ -124,11 +173,12 @@ function sendOtp(to, code) {
                               letter-spacing:9px;color:#171717;">
                     ${code}
                   </div>
+
                 </div>
 
                 <p style="font-size:13px;color:#555555;
                           line-height:1.7;">
-                  This code will expire in
+                  This verification code will expire in
                   <strong>${expiry} minutes.</strong>
                 </p>
 
@@ -142,15 +192,23 @@ function sendOtp(to, code) {
             </tr>
 
             <tr>
-              <td style="background:#171717;padding:20px;
+              <td style="background:#171717;padding:22px;
                          text-align:center;">
-                <p style="color:#d4b46a;font-size:12px;
-                          margin:0 0 7px;">
-                  ACCOUNT SECURITY
+
+                <p style="color:#d4b46a;font-size:13px;
+                          font-weight:bold;margin:0 0 8px;">
+                  NN LegalEase
                 </p>
+
                 <p style="color:#aaaaaa;font-size:11px;margin:0;">
-                  This is an automated message. Please do not reply.
+                  Secure. Confidential. Accessible.
                 </p>
+
+                <p style="color:#888888;font-size:10px;
+                          margin:10px 0 0;">
+                  Automated message. Please do not reply.
+                </p>
+
               </td>
             </tr>
 
@@ -166,7 +224,7 @@ function sendOtp(to, code) {
 
   return sendMail(
     to,
-    'Verify Your Email | Account Security',
+    'Verify Your Email | NN LegalEase',
     text,
     html
   );
@@ -176,4 +234,6 @@ module.exports = {
   sendMail,
   sendOtp,
   configured,
+  getTransport,
+  verifyMailConnection,
 };
