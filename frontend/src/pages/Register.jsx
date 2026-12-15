@@ -46,13 +46,15 @@ export default function Register() {
           <button className="card role-card" onClick={() => setQ({ as: 'victim' })}>
             <div className="role-icon">🛡️</div>
             <h3>{L('I need help', 'مجھے مدد چاہیے')}</h3>
-            <p>{L('I am a victim, or I am helping a woman, a child or someone affected by cybercrime. I want to keep evidence safe, understand the law and find a lawyer.', 'میں متاثرہ ہوں، یا کسی خاتون، بچے یا سائبر کرائم کے متاثرہ شخص کی مدد کر رہی/رہا ہوں۔ میں ثبوت محفوظ رکھنا، قانون سمجھنا اور وکیل تلاش کرنا چاہتی/چاہتا ہوں۔')}</p>
-            <span className="btn btn-gold">{L('Register as Victim', 'متاثرہ کے طور پر رجسٹر کریں')}</span>
+ <p>{L('I am a client, or I am acting on behalf of someone else. I want to access legal assistance, understand my legal rights and connect with an advocate.',
+  'میں ایک مؤکل ہوں یا کسی دوسرے شخص کی جانب سے نمائندگی کر رہا/رہی ہوں۔ میں قانونی معاونت حاصل کرنا، اپنے قانونی حقوق کو سمجھنا اور کسی وکیل سے رابطہ کرنا چاہتا/چاہتی ہوں۔'
+)}</p>
+          <span className="btn btn-gold">{L('Register as Client', 'مؤکل کے طور پر رجسٹر کریں')}</span>
           </button>
           <button className="card role-card" onClick={() => setQ({ as: 'advocate' })}>
             <div className="role-icon">⚖️</div>
             <h3>{L('I am an Advocate', 'میں وکیل ہوں')}</h3>
-            <p>{L('I am a licensed lawyer and want to help victims. My profile is checked by an administrator before it appears in the directory.', 'میں لائسنس یافتہ وکیل ہوں اور متاثرین کی مدد کرنا چاہتی/چاہتا ہوں۔ ڈائریکٹری میں آنے سے پہلے ایڈمنسٹریٹر میری پروفائل کی جانچ کرتا ہے۔')}</p>
+            <p>{L('I am a licensed lawyer and want to help clients. My profile is checked by an administrator before it appears in the directory.', 'میں لائسنس یافتہ وکیل ہوں اور مؤکل کی مدد کرنا چاہتی/چاہتا ہوں۔ ڈائریکٹری میں آنے سے پہلے ایڈمنسٹریٹر میری پروفائل کی جانچ کرتا ہے۔')}</p>
             <span className="btn btn-navy">{L('Register as Advocate', 'وکیل کے طور پر رجسٹر کریں')}</span>
           </button>
         </div>
